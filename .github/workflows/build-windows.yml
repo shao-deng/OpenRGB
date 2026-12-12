@@ -1,0 +1,39 @@
+name: Build Windows 64
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt 6.8.3 (MSVC2022)
+        run: |
+          pip install aqtinstall
+          aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir C:\Qt
+          "C:\Qt\6.8.3\msvc2022_64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build
+        run: |
+          qmake OpenRGB.pro CONFIG-=debug_and_release CONFIG+=release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $artifact = "OpenRGB Windows 64-bit"
+          New-Item -ItemType Directory -Force -Path $artifact | Out-Null
+          Copy-Item -Path release\OpenRGB.exe, release\*.dll, release\*.bin -Destination $artifact
+          windeployqt --release --no-translations "$artifact\OpenRGB.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenRGB-Windows64
+          path: OpenRGB Windows 64-bit
+          if-no-files-found: error
