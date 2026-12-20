@@ -10,6 +10,7 @@
 \*---------------------------------------------------------*/
 
 #include <string.h>
+#include <stdio.h>
 #include "RazerController.h"
 #include "RazerDevices.h"
 #include "LogManager.h"
@@ -242,6 +243,15 @@ void RazerController::SetLEDs(RGBColor* colors)
         \*-----------------------------------------------------*/
         std::this_thread::sleep_for(1ms);
 
+        char row_hex[(matrix_cols * 3 * 3) + 1];
+        row_hex[0] = '\\0';
+        for(unsigned int byte_index = 0; byte_index < matrix_cols * 3; byte_index++)
+        {
+            char byte_text[4];
+            snprintf(byte_text, sizeof(byte_text), "%02X ", output_array[byte_index]);
+            strncat(row_hex, byte_text, sizeof(row_hex) - strlen(row_hex) - 1);
+        }
+        LOG_DEBUG("[%s] SetLEDs row=%u RGB payload=%s", name.c_str(), row, row_hex);
         razer_set_custom_frame(row, 0, matrix_cols - 1, output_array);
     }
 
@@ -2099,7 +2109,15 @@ int RazerController::razer_usb_send(razer_report* report)
     std::lock_guard<std::mutex> send_lock(send_mutex);
     DeviceGuardLock _ = guard_manager_ptr->AwaitExclusiveAccess();
     int ret = hid_send_feature_report(dev, (unsigned char*)report, sizeof(*report));
-    LOG_DEBUG("[%s] HID feature report command=0x%02X id=0x%02X status=%d result=%d", name.c_str(), report->command_class, report->command_id.id, report->status, ret);
+    char packet_hex[(sizeof(*report) * 3) + 1];
+    packet_hex[0] = '\\0';
+    for(size_t byte_index = 0; byte_index < sizeof(*report); byte_index++)
+    {
+        char byte_text[4];
+        snprintf(byte_text, sizeof(byte_text), "%02X ", ((unsigned char*)report)[byte_index]);
+        strncat(packet_hex, byte_text, sizeof(packet_hex) - strlen(packet_hex) - 1);
+    }
+    LOG_DEBUG("[%s] HID packet command=0x%02X id=0x%02X status=%d crc=0x%02X result=%d bytes=%s", name.c_str(), report->command_class, report->command_id.id, report->status, report->crc, ret, packet_hex);
 
     /*-----------------------------------------------------------------*\
     | Devices behind a receiver (e.g. a mouse on the Mouse Dock Pro)    |
