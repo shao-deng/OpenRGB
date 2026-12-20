@@ -206,6 +206,7 @@ void RazerController::SetBrightness(unsigned char brightness)
 
 void RazerController::SetLEDs(RGBColor* colors)
 {
+    LOG_DEBUG("[%s] SetLEDs matrix=%ux%u first RGB=(%u,%u,%u)", name.c_str(), device_list[device_index]->cols, device_list[device_index]->rows, RGBGetRValue(colors[0]), RGBGetGValue(colors[0]), RGBGetBValue(colors[0]));
     /*---------------------------------------------------------*\
     | Get the matrix layout information from the device list    |
     \*---------------------------------------------------------*/
@@ -2098,6 +2099,7 @@ int RazerController::razer_usb_send(razer_report* report)
     std::lock_guard<std::mutex> send_lock(send_mutex);
     DeviceGuardLock _ = guard_manager_ptr->AwaitExclusiveAccess();
     int ret = hid_send_feature_report(dev, (unsigned char*)report, sizeof(*report));
+    LOG_DEBUG("[%s] HID feature report command=0x%02X id=0x%02X status=%d result=%d", name.c_str(), report->command_class, report->command_id.id, report->status, ret);
 
     /*-----------------------------------------------------------------*\
     | Devices behind a receiver (e.g. a mouse on the Mouse Dock Pro)    |
