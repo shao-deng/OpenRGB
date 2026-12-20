@@ -1311,9 +1311,27 @@ bool ProfileManager::LoadControllerFromListWithOptions
     bool                            load_state
     )
 {
+    auto trim_serial = [](std::string value)
+    {
+        const std::size_t first = value.find_first_not_of(" \t\r\n");
+        const std::size_t last = value.find_last_not_of(" \t\r\n");
+        if(first == std::string::npos)
+        {
+            return std::string();
+        }
+        return value.substr(first, last - first + 1);
+    };
+
     for(std::size_t temp_index = 0; temp_index < profile_controllers.size(); temp_index++)
     {
         RGBController *profile_controller = profile_controllers[temp_index];
+
+        const std::string profile_serial = trim_serial(profile_controller->GetSerial());
+        const std::string device_serial = trim_serial(load_controller->GetSerial());
+        if(profile_serial != device_serial)
+        {
+            LOG_DEBUG("[%s] Controller serial mismatch for %s: profile='%s', device='%s'", PROFILEMANAGER, load_controller->GetName().c_str(), profile_serial.c_str(), device_serial.c_str());
+        }
 
         /*---------------------------------------------------------*\
         | Do not compare location string for HID devices, as the    |
@@ -1366,7 +1384,7 @@ bool ProfileManager::LoadControllerFromListWithOptions
          &&(!check_device_name || (profile_controller->GetName()          == load_controller->GetName()       ))
          &&                       (profile_controller->GetDescription()   == load_controller->GetDescription())
          &&                       (profile_controller->GetVersion()       == load_controller->GetVersion()    )
-         &&                       (profile_controller->GetSerial()        == load_controller->GetSerial()     )
+         &&                       (trim_serial(profile_controller->GetSerial()) == trim_serial(load_controller->GetSerial()))
          &&                       (location_check                         == true                             ))
         {
             /*---------------------------------------------*\
