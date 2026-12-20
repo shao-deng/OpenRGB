@@ -329,14 +329,6 @@ void RGBController_MSIMotherboard761::UpdateLed
 
     LOG_DEBUG("[MSI 761] UpdateLed zone=%d led=%d raw RGB=(%u,%u,%u) serial=%s", zone, led, red, grn, blu, controller->GetSerial().c_str());
 
-            /* MS-7E92 (B850M MORTAR MAX WIFI) firmware expects BGR byte order, swap R/B */
-            if(controller->GetSerial().find("7E92") != std::string::npos)
-{
-        unsigned char tmp = red;
-                red = blu;
-                blu = tmp;
-}
-
             LOG_DEBUG("[MSI 761] UpdateLed zone=%d led=%d final RGB=(%u,%u,%u)", zone, led, red, grn, blu);
 
             if(controller->IsDirectModeActive())
