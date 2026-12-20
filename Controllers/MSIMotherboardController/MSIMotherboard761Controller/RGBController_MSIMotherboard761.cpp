@@ -1,14 +1,14 @@
 /*---------------------------------------------------------*\
-    | RGBController_MSIMotherboard761.cpp                       |
-    |                                                           |
-    |   RGBController for MSI Mystic Light 761-byte motherboard |
-    |                                                           |
-    |                                                           |
-    |   rom4ster                                    11 Jun 2025 |
-    |                                                           |
-    |   This file is part of the OpenRGB project                |
-    |   SPDX-License-Identifier: GPL-2.0-or-later               |
-    \*---------------------------------------------------------*/
+        | RGBController_MSIMotherboard761.cpp                       |
+        |                                                           |
+        |   RGBController for MSI Mystic Light 761-byte motherboard |
+        |                                                           |
+        |                                                           |
+        |   rom4ster                                    11 Jun 2025 |
+        |                                                           |
+        |   This file is part of the OpenRGB project                |
+        |   SPDX-License-Identifier: GPL-2.0-or-later               |
+        \*---------------------------------------------------------*/
 
 #include "RGBController_MSIMotherboard761.h"
 #include "LogManager.h"
@@ -34,7 +34,7 @@ static std::vector<const ZoneDescription*> zone_description;
 
 static int IndexOfZoneForType(MSI_ZONE zone_type)
 {
-        for(std::size_t i = 0; i < zone_description.size(); ++i)
+            for(std::size_t i = 0; i < zone_description.size(); ++i)
 {
         if(zone_description[i]->zone_type == zone_type)
 {
@@ -42,7 +42,7 @@ static int IndexOfZoneForType(MSI_ZONE zone_type)
 }
 }
 
-        return -1;
+            return -1;
 }
 
 RGBController_MSIMotherboard761::RGBController_MSIMotherboard761
@@ -52,47 +52,47 @@ RGBController_MSIMotherboard761::RGBController_MSIMotherboard761
 {
     controller  = controller_ptr;
 
-        name        = controller->GetDeviceName();
-        vendor      = "MSI";
-        type        = DEVICE_TYPE_MOTHERBOARD;
-        description = "MSI Mystic Light Device (761-byte)";
-        version     = controller->GetFWVersion();
-        location    = controller->GetDeviceLocation();
-        serial      = controller->GetSerial();
+            name        = controller->GetDeviceName();
+            vendor      = "MSI";
+            type        = DEVICE_TYPE_MOTHERBOARD;
+            description = "MSI Mystic Light Device (761-byte)";
+            version     = controller->GetFWVersion();
+            location    = controller->GetDeviceLocation();
+            serial      = controller->GetSerial();
 
-        const std::vector<MSI_ZONE>* supported_zones = controller->GetSupportedZones();
+            const std::vector<MSI_ZONE>* supported_zones = controller->GetSupportedZones();
 
-        for(std::size_t i = 0; i < supported_zones->size(); ++i)
+            for(std::size_t i = 0; i < supported_zones->size(); ++i)
 {
         for(std::size_t j = 0; j < NUMOF_ZONES; ++j)
 {
             if(led_zones[j].zone_type == (*supported_zones)[i])
 {
                 zone_description.push_back(&led_zones[j]);
-                    break;
+                        break;
 }
 }
 }
 
-        last_resizable_zone = MSI_ZONE_NONE;
-        SetupModes();
-        SetupZones();
-        active_mode         = GetDeviceMode();
+            last_resizable_zone = MSI_ZONE_NONE;
+            SetupModes();
+            SetupZones();
+            active_mode         = GetDeviceMode();
 }
 
 RGBController_MSIMotherboard761::~RGBController_MSIMotherboard761()
 {
     Shutdown();
 
-        zone_description.clear();
-        delete controller;
+            zone_description.clear();
+            delete controller;
 }
 
 int RGBController_MSIMotherboard761::GetDeviceMode()
 {
-        MSI_MODE mode = controller->GetMode();
+            MSI_MODE mode = controller->GetMode();
 
-        for(std::size_t i = 0; i < modes.size(); ++i)
+            for(std::size_t i = 0; i < modes.size(); ++i)
 {
         if(mode == modes[i].value)
 {
@@ -100,177 +100,177 @@ int RGBController_MSIMotherboard761::GetDeviceMode()
 }
 }
 
-        return 0;
+            return 0;
 }
 
 void RGBController_MSIMotherboard761::SetupZones()
 {
-        /*-----------------------------------------------------*\
+            /*-----------------------------------------------------*\
     | Only set LED count on the first run                   |
     \*-----------------------------------------------------*/
-        bool first_run = false;
+            bool first_run = false;
 
-        if(zones.size() == 0)
+            if(zones.size() == 0)
 {
         first_run = true;
 }
 
-        /*-----------------------------------------------------*\
-                | Clear any existing color/LED configuration            |
-                \*-----------------------------------------------------*/
-        leds.clear();
-        colors.clear();
-        zones.resize(zone_description.size());
+            /*-----------------------------------------------------*\
+                                | Clear any existing color/LED configuration            |
+                                \*-----------------------------------------------------*/
+            leds.clear();
+            colors.clear();
+            zones.resize(zone_description.size());
 
-        /*-----------------------------------------------------*\
-                | Set up zones                                          |
-        \*-----------------------------------------------------*/
-        for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
+            /*-----------------------------------------------------*\
+                                | Set up zones                                          |
+            \*-----------------------------------------------------*/
+            for(std::size_t zone_idx = 0; zone_idx < zones.size(); zone_idx++)
 {
         const ZoneDescription*  zd                      = zone_description[zone_idx];
-            unsigned int            maxLeds                 = (unsigned int)controller->GetMaxDirectLeds(zd->zone_type);
+                unsigned int            maxLeds                 = (unsigned int)controller->GetMaxDirectLeds(zd->zone_type);
 
-            /*-------------------------------------------------*\
-                        | This is a fixed size zone                         |
-                        \*-------------------------------------------------*/
-            if(((zd->zone_type != MSI_ZONE_JAF)
-                         && (zd->zone_type != MSI_ZONE_JARGB_1)
-                         && (zd->zone_type != MSI_ZONE_JARGB_2)
-                         && (zd->zone_type != MSI_ZONE_JARGB_3)))
+                /*-------------------------------------------------*\
+                                            | This is a fixed size zone                         |
+                                            \*-------------------------------------------------*/
+                if(((zd->zone_type != MSI_ZONE_JAF)
+                                             && (zd->zone_type != MSI_ZONE_JARGB_1)
+                                             && (zd->zone_type != MSI_ZONE_JARGB_2)
+                                             && (zd->zone_type != MSI_ZONE_JARGB_3)))
 {
             zones[zone_idx].name                        = zd->name;
-                zones[zone_idx].type                        = ZONE_TYPE_SINGLE;
-                zones[zone_idx].flags                       = 0;
-                zones[zone_idx].leds_min                    = maxLeds;
-                zones[zone_idx].leds_max                    = maxLeds;
-                zones[zone_idx].leds_count                  = maxLeds;
+                    zones[zone_idx].type                        = ZONE_TYPE_SINGLE;
+                    zones[zone_idx].flags                       = 0;
+                    zones[zone_idx].leds_min                    = maxLeds;
+                    zones[zone_idx].leds_max                    = maxLeds;
+                    zones[zone_idx].leds_count                  = maxLeds;
 }
-            /*--------------------------------------------------\
-                        | This is a resizable zone on a board that does not |
-            | support per-LED direct mode                       |
-                        \*-------------------------------------------------*/
-            else if(controller->GetSupportedDirectMode() == MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED)
-{
+                /*--------------------------------------------------\
+                                            | This is a resizable zone on a board that does not |
+                | support per-LED direct mode                       |
+                                            \*-------------------------------------------------*/
+                                else if(controller->GetSupportedDirectMode() == MSIMotherboard761Controller::DIRECT_MODE_ZONE_BASED)
+                    {
             zones[zone_idx].name                        = zd->name;
-                zones[zone_idx].type                        = ZONE_TYPE_SINGLE;
-                zones[zone_idx].leds_min                    = 0;
-                zones[zone_idx].leds_max                    = 30;//maxLeds;
+                                    zones[zone_idx].type                        = ZONE_TYPE_SINGLE;
+                                    zones[zone_idx].leds_min                    = 0;
+                                    zones[zone_idx].leds_max                    = 30;//maxLeds;
 
-                if(first_run)
+                                    if(first_run)
 {
                 zones[zone_idx].flags                   = ZONE_FLAG_MANUALLY_CONFIGURABLE_SIZE_EFFECTS_ONLY;
 }
 
-                if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_SIZE))
+                                    if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_SIZE))
 {
                 zones[zone_idx].leds_count              = 0;
 }
 
-                last_resizable_zone                         = zd->zone_type;
-}
-            /*--------------------------------------------------\
-                        | This is a resizable zone on a board that does     |
-                        | support per-LED direct mode                       |
-            \*-------------------------------------------------*/
-                        else
-                {
+                                    last_resizable_zone                         = zd->zone_type;
+                }
+                /*--------------------------------------------------\
+                                            | This is a resizable zone on a board that does     |
+                                            | support per-LED direct mode                       |
+                                \*-------------------------------------------------*/
+                            else
+{
             zones[zone_idx].leds_min                    = 0;
-                zones[zone_idx].leds_max                    = maxLeds;
+                    zones[zone_idx].leds_max                    = maxLeds;
 
-                if(first_run)
+                    if(first_run)
 {
                 zones[zone_idx].flags                   = ZONE_FLAG_MANUALLY_CONFIGURABLE_SIZE
-                                                                            | ZONE_FLAG_MANUALLY_CONFIGURABLE_NAME
-                                                                            | ZONE_FLAG_MANUALLY_CONFIGURABLE_TYPE
-                                                                            | ZONE_FLAG_MANUALLY_CONFIGURABLE_MATRIX_MAP
-                                                                            | ZONE_FLAG_MANUALLY_CONFIGURABLE_SEGMENTS;
+                                                                                                | ZONE_FLAG_MANUALLY_CONFIGURABLE_NAME
+                                                                                                | ZONE_FLAG_MANUALLY_CONFIGURABLE_TYPE
+                                                                                                | ZONE_FLAG_MANUALLY_CONFIGURABLE_MATRIX_MAP
+                                                                                                | ZONE_FLAG_MANUALLY_CONFIGURABLE_SEGMENTS;
 }
 
-                if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_NAME))
+                    if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_NAME))
 {
                 zones[zone_idx].name                    = zd->name;
 }
 
-                if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_SIZE))
+                    if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_SIZE))
 {
                 zones[zone_idx].leds_count              = 0;
 }
 
-                if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_TYPE))
+                    if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_TYPE))
 {
                 zones[zone_idx].type                    = ZONE_TYPE_LINEAR;
 }
 
-                if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_MATRIX_MAP))
+                    if(!(zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURED_MATRIX_MAP))
 {
                 zones[zone_idx].matrix_map.width        = 0;
-                    zones[zone_idx].matrix_map.height       = 0;
-                    zones[zone_idx].matrix_map.map.resize(0);
+                        zones[zone_idx].matrix_map.height       = 0;
+                        zones[zone_idx].matrix_map.map.resize(0);
 }
 
-                last_resizable_zone                         = zd->zone_type;
+                    last_resizable_zone                         = zd->zone_type;
 }
 
-            controller->SetZoneLEDCount(zone_description[zone_idx]->zone_type, zones[zone_idx].leds_count);
+                controller->SetZoneLEDCount(zone_description[zone_idx]->zone_type, zones[zone_idx].leds_count);
 
-            if((zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURABLE_SIZE_EFFECTS_ONLY) == 0)
+                if((zones[zone_idx].flags & ZONE_FLAG_MANUALLY_CONFIGURABLE_SIZE_EFFECTS_ONLY) == 0)
 {
             for(std::size_t led_idx = 0; led_idx < zones[zone_idx].leds_count; led_idx++)
 {
                 led new_led;
-                    new_led.name                            = zones[zone_idx].name + ", LED " + std::to_string(led_idx + 1);
-                    new_led.value                           = zone_description[zone_idx]->zone_type;
+                        new_led.name                            = zones[zone_idx].name + ", LED " + std::to_string(led_idx + 1);
+                        new_led.value                           = zone_description[zone_idx]->zone_type;
+                        leds.push_back(new_led);
+}
+}
+                else if(zones[zone_idx].leds_count > 0)
+{
+            led new_led;
+                    new_led.name                                = zones[zone_idx].name;
+                    new_led.value                               = zone_description[zone_idx]->zone_type;
                     leds.push_back(new_led);
 }
 }
-            else if(zones[zone_idx].leds_count > 0)
-{
-            led new_led;
-                new_led.name                                = zones[zone_idx].name;
-                new_led.value                               = zone_description[zone_idx]->zone_type;
-                leds.push_back(new_led);
-}
-}
 
-    controller->SendConfiguration();
+        controller->SendConfiguration();
 
-    SetupColors();
+        SetupColors();
 }
 
 
 void RGBController_MSIMotherboard761::DeviceConfigureZone(int zone_idx)
 {
-        if((std::size_t)zone_idx < zones.size())
+            if((std::size_t)zone_idx < zones.size())
 {
         SetupZones();
 
-            if(zone_description[zone_idx]->zone_type == last_resizable_zone)
+                if(zone_description[zone_idx]->zone_type == last_resizable_zone)
 {
             GetDeviceConfig();
-                last_resizable_zone = MSI_ZONE_NONE;
+                    last_resizable_zone = MSI_ZONE_NONE;
 }
 }
 }
 
 void RGBController_MSIMotherboard761::DeviceUpdateLEDs()
 {
-        for(std::size_t zone_idx = 0; zone_idx < zones.size(); ++zone_idx)
+            for(std::size_t zone_idx = 0; zone_idx < zones.size(); ++zone_idx)
 {
         for(int led_idx = zones[zone_idx].leds_count - 1; led_idx >= 0; led_idx--)
 {
             UpdateLed((int)zone_idx, led_idx);
 }
 }
-        controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
+            controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
 }
 
 void RGBController_MSIMotherboard761::DeviceUpdateZoneLEDs(int zone)
 {
-        for(int led_idx = zones[zone].leds_count - 1; led_idx >= 0; led_idx--)
+            for(int led_idx = zones[zone].leds_count - 1; led_idx >= 0; led_idx--)
 {
         UpdateLed(zone, led_idx);
 }
-        controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
+            controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
 }
 
 void RGBController_MSIMotherboard761::DeviceUpdateSingleLED
@@ -278,40 +278,40 @@ void RGBController_MSIMotherboard761::DeviceUpdateSingleLED
         int led
         )
 {
-        int zone_index = IndexOfZoneForType((MSI_ZONE)leds[led].value);
+            int zone_index = IndexOfZoneForType((MSI_ZONE)leds[led].value);
 
-        if(zone_index == -1)
+            if(zone_index == -1)
 {
         LOG_DEBUG("[%s]: could not find zone for type %d", controller->GetDeviceName().c_str(), leds[led].value);
-            return;
+                return;
 }
 
-        int led_index = led - zones[zone_index].start_idx;
-        UpdateLed(zone_index, led_index);
-        controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
+            int led_index = led - zones[zone_index].start_idx;
+            UpdateLed(zone_index, led_index);
+            controller->Update((modes[active_mode].flags & MODE_FLAG_AUTOMATIC_SAVE) != 0);
 }
 
 void RGBController_MSIMotherboard761::DeviceUpdateMode()
 {
-        if(modes[active_mode].value == MSI_MODE_DIRECT_DUMMY)
+            if(modes[active_mode].value == MSI_MODE_DIRECT_DUMMY)
 {
         controller->SetDirectMode(true);
 }
-        else
+            else
 {
         controller->SetDirectMode(false);
-            DeviceUpdateLEDs();
+                DeviceUpdateLEDs();
 }
 }
 
 void RGBController_MSIMotherboard761::DeviceSaveMode()
 {
-        controller->Update(true);
+            controller->Update(true);
 }
 
 void RGBController_MSIMotherboard761::SetupModes()
 {
-        if(controller->GetSupportedDirectMode() != MSIMotherboard761Controller::DIRECT_MODE_DISABLED)
+            if(controller->GetSupportedDirectMode() != MSIMotherboard761Controller::DIRECT_MODE_DISABLED)
 {
         SetupMode("Direct",                 MSI_MODE_DIRECT_DUMMY,                  MODE_FLAG_HAS_PER_LED_COLOR);
 }
@@ -323,33 +323,33 @@ void RGBController_MSIMotherboard761::UpdateLed
     int led
     )
 {
-        unsigned char red = RGBGetRValue(zones[zone].colors[led]);
-        unsigned char grn = RGBGetGValue(zones[zone].colors[led]);
-        unsigned char blu = RGBGetBValue(zones[zone].colors[led]);
+            unsigned char red = RGBGetRValue(zones[zone].colors[led]);
+            unsigned char grn = RGBGetGValue(zones[zone].colors[led]);
+            unsigned char blu = RGBGetBValue(zones[zone].colors[led]);
 
-        /* MS-7E92 (B850M MORTAR MAX WIFI) firmware expects BGR byte order, swap R/B */
-        if(controller->GetDeviceName().find("7E92") != std::string::npos)
+            /* MS-7E92 (B850M MORTAR MAX WIFI) firmware expects BGR byte order, swap R/B */
+            if(controller->GetSerial().find("7E92") != std::string::npos)
 {
         unsigned char tmp = red;
-            red = blu;
-            blu = tmp;
+                red = blu;
+                blu = tmp;
 }
 
-        if(controller->IsDirectModeActive())
+            if(controller->IsDirectModeActive())
 {
         controller->SetLedColor((MSI_ZONE)(zones[zone].leds[led].value), led, red, grn, blu);
 }
-        else
+            else
 {
         if(led == 0)
 {
             bool           random     = modes[active_mode].color_mode == MODE_COLORS_RANDOM;
-                MSI_MODE       mode       = (MSI_MODE)modes[active_mode].value;
-                MSI_SPEED      speed      = (MSI_SPEED)modes[active_mode].speed;
-                MSI_BRIGHTNESS brightness = (MSI_BRIGHTNESS)modes[active_mode].brightness;
+                    MSI_MODE       mode       = (MSI_MODE)modes[active_mode].value;
+                    MSI_SPEED      speed      = (MSI_SPEED)modes[active_mode].speed;
+                    MSI_BRIGHTNESS brightness = (MSI_BRIGHTNESS)modes[active_mode].brightness;
 
-                controller->SetMode((MSI_ZONE)zones[zone].leds[led].value, mode, speed, brightness, random);
-                controller->SetZoneColor((MSI_ZONE)zones[zone].leds[led].value, red, grn, blu, red, grn, blu);
+                    controller->SetMode((MSI_ZONE)zones[zone].leds[led].value, mode, speed, brightness, random);
+                    controller->SetZoneColor((MSI_ZONE)zones[zone].leds[led].value, red, grn, blu, red, grn, blu);
 }
 }
 }
@@ -361,69 +361,69 @@ void RGBController_MSIMotherboard761::SetupMode
     unsigned int    flags
     )
 {
-        mode Mode;
-        Mode.name   = name;
-        Mode.value  = mod;
-        Mode.flags  = flags;
+            mode Mode;
+            Mode.name   = name;
+            Mode.value  = mod;
+            Mode.flags  = flags;
 
-        if(flags & MODE_FLAG_HAS_PER_LED_COLOR)
+            if(flags & MODE_FLAG_HAS_PER_LED_COLOR)
 {
         Mode.color_mode = MODE_COLORS_PER_LED;
 }
-        else
+            else
 {
         Mode.color_mode = MODE_COLORS_RANDOM;
 }
 
-        if(flags & MODE_FLAG_HAS_SPEED)
+            if(flags & MODE_FLAG_HAS_SPEED)
 {
         Mode.speed      = MSI_SPEED_MEDIUM;
-            Mode.speed_max  = MSI_SPEED_HIGH;
-            Mode.speed_min  = MSI_SPEED_LOW;
+                Mode.speed_max  = MSI_SPEED_HIGH;
+                Mode.speed_min  = MSI_SPEED_LOW;
 }
-        else
+            else
 {
         /*---------------------------------------------------------*\
-                    | For modes without speed this needs to be set to avoid     |
-                    | bad values in the saved profile which in turn corrupts    |
-                    | the brightness calculation when loading the profile       |
-            \*---------------------------------------------------------*/
+                                | For modes without speed this needs to be set to avoid     |
+                                | bad values in the saved profile which in turn corrupts    |
+                                | the brightness calculation when loading the profile       |
+                \*---------------------------------------------------------*/
         Mode.speed      = 0;
-            Mode.speed_max  = 0;
-            Mode.speed_min  = 0;
+                Mode.speed_max  = 0;
+                Mode.speed_min  = 0;
 }
 
-        if(flags & MODE_FLAG_HAS_BRIGHTNESS)
+            if(flags & MODE_FLAG_HAS_BRIGHTNESS)
 {
         Mode.brightness      = MSI_BRIGHTNESS_LEVEL_100;
-            Mode.brightness_max  = MSI_BRIGHTNESS_LEVEL_100;
-            Mode.brightness_min  = MSI_BRIGHTNESS_OFF;
+                Mode.brightness_max  = MSI_BRIGHTNESS_LEVEL_100;
+                Mode.brightness_min  = MSI_BRIGHTNESS_OFF;
 }
-        else
+            else
 {
         Mode.brightness      = MSI_BRIGHTNESS_LEVEL_100;
-            Mode.brightness_max  = MSI_BRIGHTNESS_LEVEL_100;
-            Mode.brightness_min  = MSI_BRIGHTNESS_LEVEL_100;
+                Mode.brightness_max  = MSI_BRIGHTNESS_LEVEL_100;
+                Mode.brightness_min  = MSI_BRIGHTNESS_LEVEL_100;
 }
 
-        modes.push_back(Mode);
+            modes.push_back(Mode);
 }
 
 void RGBController_MSIMotherboard761::GetDeviceConfig()
 {
-        if(controller->GetMode() != MSI_MODE_DIRECT_DUMMY)
+            if(controller->GetMode() != MSI_MODE_DIRECT_DUMMY)
 {
         MSI_MODE       mode;
-            MSI_SPEED      speed;
-            MSI_BRIGHTNESS brightness;
-            bool           rainbow;
-            unsigned int   color;
+                MSI_SPEED      speed;
+                MSI_BRIGHTNESS brightness;
+                bool           rainbow;
+                unsigned int   color;
 
-            for(std::size_t i = 0; i < zone_description.size(); ++i)
+                for(std::size_t i = 0; i < zone_description.size(); ++i)
 {
             controller->GetMode(zone_description[i]->zone_type, mode, speed, brightness, rainbow, color);
 
-                if(zones[i].colors != nullptr)
+                    if(zones[i].colors != nullptr)
 {
                 for(size_t j = 0; j < LEDsInZone((unsigned int)i); ++j)
 {
@@ -432,9 +432,9 @@ void RGBController_MSIMotherboard761::GetDeviceConfig()
 }
 }
 
-            controller->GetMode(zone_description[0]->zone_type, mode, speed, brightness, rainbow, color);
+                controller->GetMode(zone_description[0]->zone_type, mode, speed, brightness, rainbow, color);
 
-            for(std::size_t i = 0; i < modes.size(); ++i)
+                for(std::size_t i = 0; i < modes.size(); ++i)
 {
             if(mode == modes[i].value)
 {
@@ -442,11 +442,11 @@ void RGBController_MSIMotherboard761::GetDeviceConfig()
 {
                     modes[i].speed = speed;
 }
-                    if(modes[i].flags & MODE_FLAG_HAS_BRIGHTNESS)
+                        if(modes[i].flags & MODE_FLAG_HAS_BRIGHTNESS)
 {
                     modes[i].brightness = brightness;
 }
-                    if(rainbow)
+                        if(rainbow)
 {
                     if(modes[i].flags & (MODE_FLAG_HAS_PER_LED_COLOR | MODE_FLAG_HAS_RANDOM_COLOR))
 {
@@ -454,13 +454,13 @@ void RGBController_MSIMotherboard761::GetDeviceConfig()
 {
                             modes[i].color_mode = MODE_COLORS_RANDOM;
 }
-                            else
+                                else
 {
                             modes[i].color_mode = MODE_COLORS_PER_LED;
 }
 }
 }
-                    break;
+                        break;
 }
 }
 }
