@@ -341,13 +341,26 @@ void RGBController_Razer::SetupZones()
 
 void RGBController_Razer::DeviceUpdateLEDs()
 {
+    LOG_DEBUG("[%s] DeviceUpdateLEDs mode=%s colors=%zu", name.c_str(), modes[active_mode].name.c_str(), colors.size());
     /*---------------------------------------------------------*\
     | Writing LED colors switches the device to its custom      |
     | frame effect, so only do it in Direct mode.               |
     \*---------------------------------------------------------*/
     if(modes[active_mode].value == RAZER_MODE_DIRECT)
     {
-        controller->SetLEDs(&colors[0]);
+        if(!colors.empty())
+        {
+            LOG_DEBUG("[%s] Direct color RGB=(%u,%u,%u)", name.c_str(), RGBGetRValue(colors[0]), RGBGetGValue(colors[0]), RGBGetBValue(colors[0]));
+            controller->SetLEDs(&colors[0]);
+        }
+        else
+        {
+            LOG_DEBUG("[%s] Direct update skipped because color list is empty", name.c_str());
+        }
+    }
+    else
+    {
+        LOG_DEBUG("[%s] LED update skipped because mode is not Direct", name.c_str());
     }
 }
 
