@@ -243,15 +243,14 @@ void RazerController::SetLEDs(RGBColor* colors)
         \*-----------------------------------------------------*/
         std::this_thread::sleep_for(1ms);
 
-        char row_hex[(matrix_cols * 3 * 3) + 1];
-        row_hex[0] = '\\0';
+        std::string row_hex;
         for(unsigned int byte_index = 0; byte_index < matrix_cols * 3; byte_index++)
         {
             char byte_text[4];
             snprintf(byte_text, sizeof(byte_text), "%02X ", output_array[byte_index]);
-            strncat(row_hex, byte_text, sizeof(row_hex) - strlen(row_hex) - 1);
+            row_hex += byte_text;
         }
-        LOG_DEBUG("[%s] SetLEDs row=%u RGB payload=%s", name.c_str(), row, row_hex);
+        LOG_DEBUG("[%s] SetLEDs row=%u RGB payload=%s", name.c_str(), row, row_hex.c_str());
         razer_set_custom_frame(row, 0, matrix_cols - 1, output_array);
     }
 
