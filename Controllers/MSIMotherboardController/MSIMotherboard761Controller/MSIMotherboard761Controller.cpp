@@ -507,6 +507,7 @@ void MSIMotherboard761Controller::SetZoneColor
             zone_configs[i].zone_data->color2.R = red2;
             zone_configs[i].zone_data->color2.G = grn2;
             zone_configs[i].zone_data->color2.B = blu2;
+            LOG_DEBUG("[MSI 761] SetZoneColor zone=%d color1 RGB=(%u,%u,%u) color2 RGB=(%u,%u,%u)", zone, red1, grn1, blu1, red2, grn2, blu2);
         }
     }
 }
